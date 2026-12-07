@@ -168,6 +168,7 @@
   .hero-title {
     font-size: 2.5rem;
   }
+
   .hero-desc {
     font-size: 1rem;
   }
@@ -415,10 +416,15 @@
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
+.prelist-item {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
 .testi-carousel-item img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
   display: block;
 }
 
@@ -435,7 +441,7 @@
   cursor: pointer;
   position: absolute;
   z-index: 10;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
   transition: var(--transition);
 }
 
@@ -457,13 +463,41 @@
     width: 35px;
     height: 35px;
   }
+
   .carousel-btn.left {
     left: -10px;
   }
+
   .carousel-btn.right {
     right: -10px;
   }
+
   .testi-carousel-item {
-    flex: 0 0 80%; /* So users can see the next slide peaking on mobile */
+    flex: 0 0 80%;
+    /* So users can see the next slide peaking on mobile */
+  }
+
+  .pricelist-carousel-wrapper {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .pricelist-carousel {
+    gap: 1rem;
+    padding: 0.5rem 0;
+  }
+
+  .pricelist-carousel .prelist-item {
+    flex: 0 0 100%;
+    max-width: 100%;
+    border-radius: 12px;
+  }
+
+  .pricelist-carousel-wrapper .carousel-btn.left {
+    left: -10px;
+  }
+
+  .pricelist-carousel-wrapper .carousel-btn.right {
+    right: -10px;
   }
 }

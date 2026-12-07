@@ -34,13 +34,24 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [currentBg, setCurrentBg] = useState(0);
   const sliderRef = useRef(null);
+  const pricelistRef = useRef(null);
 
-  const slideLeft = () => {
-    if (sliderRef.current) sliderRef.current.scrollBy({ left: -300, behavior: 'smooth' });
-  };
+  const PRICELIST_ITEMS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-  const slideRight = () => {
-    if (sliderRef.current) sliderRef.current.scrollBy({ left: 300, behavior: 'smooth' });
+  const handleInfiniteScroll = (ref) => {
+    const el = ref.current;
+    if (!el) return;
+    const oneSetWidth = el.scrollWidth / 3;
+    if (oneSetWidth <= 0) return;
+    if (el.scrollLeft >= oneSetWidth * 2) {
+      el.style.scrollBehavior = 'auto';
+      el.scrollLeft -= oneSetWidth;
+      el.style.scrollBehavior = '';
+    } else if (el.scrollLeft <= oneSetWidth * 0.1) {
+      el.style.scrollBehavior = 'auto';
+      el.scrollLeft += oneSetWidth;
+      el.style.scrollBehavior = '';
+    }
   };
 
   // Daftar gambar background (Silakan ganti URL/path di bawah ini dengan gambar Mobile Legends Anda)
@@ -77,6 +88,14 @@ function App() {
     const bgInterval = setInterval(() => {
       setCurrentBg((prev) => (prev + 1) % heroImages.length);
     }, 5000); // Ganti gambar setiap 5 detik
+
+    // Start pricelist carousel in the middle set so user can swipe left/right endlessly from photo 1
+    if (pricelistRef.current) {
+      const el = pricelistRef.current;
+      el.style.scrollBehavior = 'auto';
+      el.scrollLeft = el.scrollWidth / 3;
+      el.style.scrollBehavior = '';
+    }
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
@@ -147,19 +166,31 @@ function App() {
         <div className="container">
           <h2 className="section-title" data-aos="fade-up">Pricelist <span className="text-gradient">Joki MLBB</span></h2>
 
-          <div className="prelist-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2rem', marginTop: '2rem' }} data-aos="fade-up" data-aos-delay="200">
-            {[1, 2, 8, 9, 11].map((item) => {
-              return (
-                <div key={item} className="prelist-item glass" style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid rgba(255, 255, 255, 0.1)', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
+          <div className="testi-carousel-wrapper pricelist-carousel-wrapper" style={{ marginTop: '2rem' }} data-aos="fade-up" data-aos-delay="200">
+            <button className="carousel-btn left" onClick={() => pricelistRef.current?.scrollBy({ left: -(pricelistRef.current?.clientWidth || 320), behavior: 'smooth' })} aria-label="Geser Pricelist ke Kiri">
+              <FaChevronLeft />
+            </button>
+
+            <div
+              className="testi-carousel pricelist-carousel"
+              ref={pricelistRef}
+              onScroll={() => handleInfiniteScroll(pricelistRef)}
+            >
+              {[...PRICELIST_ITEMS, ...PRICELIST_ITEMS, ...PRICELIST_ITEMS].map((item, idx) => (
+                <div key={`${item}-${idx}`} className="testi-carousel-item prelist-item glass">
                   <AutoFormatImage
                     basePath={`/prelist${item}`}
                     alt={`Pricelist ${item}`}
                     fallbackText={`Foto+Pricelist+${item}`}
-                    style={{ width: '100%', height: 'auto', display: 'block', aspectRatio: '3/4', objectFit: 'cover' }}
+                    style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'contain' }}
                   />
                 </div>
-              );
-            })}
+              ))}
+            </div>
+
+            <button className="carousel-btn right" onClick={() => pricelistRef.current?.scrollBy({ left: pricelistRef.current?.clientWidth || 320, behavior: 'smooth' })} aria-label="Geser Pricelist ke Kanan">
+              <FaChevronRight />
+            </button>
           </div>
         </div>
       </section>
@@ -248,7 +279,7 @@ function App() {
                 <AutoFormatImage
                   basePath={`/prestasi${item}`}
                   alt={`Prestasi Nebvla Store ${item}`}
-                  style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'cover' }}
+                  style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'contain' }}
                   fallbackText={`Foto+Prestasi+${item}`}
                 />
               </div>
@@ -264,7 +295,7 @@ function App() {
           <p className="section-subtitle" data-aos="flip-down" data-aos-delay="100">Bukti nyata dari ribuan klien Nebvla Store yang puas.</p>
 
           <div className="testi-carousel-wrapper" data-aos="fade-up" data-aos-delay="200">
-            <button className="carousel-btn left" onClick={slideLeft}>
+            <button className="carousel-btn left" onClick={() => sliderRef.current?.scrollBy({ left: -300, behavior: 'smooth' })} aria-label="Geser Testimoni ke Kiri">
               <FaChevronLeft />
             </button>
 
@@ -280,7 +311,7 @@ function App() {
               ))}
             </div>
 
-            <button className="carousel-btn right" onClick={slideRight}>
+            <button className="carousel-btn right" onClick={() => sliderRef.current?.scrollBy({ left: 300, behavior: 'smooth' })} aria-label="Geser Testimoni ke Kanan">
               <FaChevronRight />
             </button>
           </div>
